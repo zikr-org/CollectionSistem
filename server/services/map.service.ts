@@ -13,15 +13,15 @@ const API_KEY = process.env.GOOGLE_MAPS_API_KEY?.trim() || null;
    TYPES
 ========================= */
 export interface Coordinates {
-  lat: number | null;
-  lng: number | null;
+  lat: number;
+  lng: number;
 }
 
 export interface MapClient {
   id: string;
   name: string;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
   risk: "LOW" | "MEDIUM" | "HIGH";
   priority: number;
   totalDue: number;
