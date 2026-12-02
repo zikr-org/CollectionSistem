@@ -70,7 +70,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-neutral-950 px-4 text-white">
+    <div className="min-h-screen flex items-center justify-center bg-neutral-950 px-4 text-white">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl">
         <h1 className="text-3xl font-bold">Create account</h1>
         <p className="mt-2 text-sm text-white/70">
@@ -101,10 +101,10 @@ export default function SignUpPage() {
         </div>
 
         <form className="mt-6 space-y-3" onSubmit={onSubmit}>
-          <input className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Full name (optional)" value={name} onChange={(e) => setName(e.target.value)} />
-          <input className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Username (optional)" value={username} onChange={(e) => setUsername(e.target.value)} />
-          <input className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Password" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input aria-label="Full name (optional)" autoComplete="name" className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Full name (optional)" value={name} onChange={(e) => setName(e.target.value)} />
+          <input aria-label="Username (optional)" autoComplete="username" className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Username (optional)" value={username} onChange={(e) => setUsername(e.target.value)} />
+          <input aria-label="Email" autoComplete="email" className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input aria-label="Password" autoComplete="new-password" className="w-full rounded-lg bg-black/30 border border-white/20 p-2" placeholder="Password" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
 
           {error ? <p className="text-sm text-red-300">{error}</p> : null}
 
@@ -119,6 +119,6 @@ export default function SignUpPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
