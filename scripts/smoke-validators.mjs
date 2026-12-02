@@ -13,7 +13,7 @@ function read(path) {
 
 const criticalRoutes = [
   "app/api/auth/login/route.ts",
-  "app/api/auth/register/route.ts",
+  "app/api/auth/signup/route.ts",
   "app/api/clients/route.ts",
   "app/api/dashboard/route.ts",
   "app/api/map/route.ts",
@@ -36,10 +36,10 @@ for (const route of criticalRoutes) {
 const loginSrc = read("app/api/auth/login/route.ts");
 assert("login route wired to auth service", loginSrc.includes("loginUser") || loginSrc.includes("LoginBodySchema"));
 
-const registerSrc = read("app/api/auth/register/route.ts");
+const signupSrc = read("app/api/auth/signup/route.ts");
 assert(
-  "register route wired to signup service",
-  registerSrc.includes("handleSignupRequest") || registerSrc.includes("RegisterBodySchema"),
+  "signup route wired to signup service",
+  signupSrc.includes("handleSignupRequest") || signupSrc.includes("RegisterBodySchema"),
 );
 
 const clientsSrc = read("app/api/clients/route.ts");
