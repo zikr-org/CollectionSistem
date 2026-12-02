@@ -3,7 +3,6 @@ import "server-only";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
-import { getRequiredEnv } from "@/lib/env";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -13,7 +12,19 @@ declare global {
 }
 
 function createClient() {
-  const connectionString = getRequiredEnv("DATABASE_URL");
+  // Vercel's Supabase integration exposes POSTGRES_URL_NON_POOLING by default.
+  // Keep DATABASE_URL as the preferred override for local/dev environments.
+  const connectionString =
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    process.env.POSTGRES_PRISMA_URL?.trim();
+
+  if (!connectionString) {
+    throw new Error(
+      "Database connection is missing. Set DATABASE_URL or POSTGRES_URL_NON_POOLING."
+    );
+  }
 
   const isLocal =
     connectionString.includes("localhost") ||
