@@ -5,14 +5,27 @@ export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    // Check required environment variables
     const requiredEnvs = [
       "NEXT_PUBLIC_SUPABASE_URL",
       "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-      "DATABASE_URL",
     ];
 
-    const missingEnvs = requiredEnvs.filter((env) => !process.env[env]);
+    const missingEnvs = requiredEnvs.filter(
+      (env) => !process.env[env]?.trim()
+    );
+
+    const hasDatabaseConnection = [
+      "DATABASE_URL",
+      "POSTGRES_URL_NON_POOLING",
+      "POSTGRES_URL",
+      "POSTGRES_PRISMA_URL",
+    ].some((env) => Boolean(process.env[env]?.trim()));
+
+    if (!hasDatabaseConnection) {
+      missingEnvs.push(
+        "DATABASE_URL or POSTGRES_URL_NON_POOLING/POSTGRES_URL/POSTGRES_PRISMA_URL"
+      );
+    }
 
     if (missingEnvs.length > 0) {
       logger.warn("Health check: Missing environment variables", {

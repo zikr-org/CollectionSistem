@@ -23,15 +23,43 @@ const OPTIONAL_ENV_VARS = [
   "HIDDEN_ADMIN_EMAILS",
 ] as const;
 
+const ENV_FALLBACKS = {
+  DATABASE_URL: [
+    "POSTGRES_URL_NON_POOLING",
+    "POSTGRES_URL",
+    "POSTGRES_PRISMA_URL",
+  ],
+} as const;
+
 export type RequiredEnvVar = (typeof REQUIRED_ENV_VARS)[number];
 export type OptionalEnvVar = (typeof OPTIONAL_ENV_VARS)[number];
 
 const checked = new Set<string>();
 
+function resolveEnv(name: RequiredEnvVar): string | undefined {
+  const direct = process.env[name]?.trim();
+  if (direct) return process.env[name];
+
+  const fallbacks =
+    ENV_FALLBACKS[name as keyof typeof ENV_FALLBACKS] ?? [];
+
+  for (const fallbackName of fallbacks) {
+    const value = process.env[fallbackName]?.trim();
+    if (value) return process.env[fallbackName];
+  }
+
+  return undefined;
+}
+
 export function getRequiredEnv(name: RequiredEnvVar): string {
-  const value = process.env[name];
-  if (!value || !value.trim()) {
-    throw new Error(`Missing required environment variable: ${name}`);
+  const value = resolveEnv(name);
+  if (!value) {
+    const fallbacks =
+      ENV_FALLBACKS[name as keyof typeof ENV_FALLBACKS] ?? [];
+    const suffix = fallbacks.length
+      ? ` (also accepts: ${fallbacks.join(", ")})`
+      : "";
+    throw new Error(`Missing required environment variable: ${name}${suffix}`);
   }
 
   checked.add(name);
@@ -39,10 +67,7 @@ export function getRequiredEnv(name: RequiredEnvVar): string {
 }
 
 export function assertAllRequiredEnv(): void {
-  const missing = REQUIRED_ENV_VARS.filter((name) => {
-    const value = process.env[name];
-    return !value || !value.trim();
-  });
+  const missing = REQUIRED_ENV_VARS.filter((name) => !resolveEnv(name));
 
   if (missing.length) {
     throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
@@ -54,9 +79,13 @@ export function assertAllRequiredEnv(): void {
 }
 
 export function getEnvHealth() {
+  const missing = REQUIRED_ENV_VARS.filter((name) => !resolveEnv(name));
+
   return {
     required: [...REQUIRED_ENV_VARS],
     optional: [...OPTIONAL_ENV_VARS],
     checked: [...checked],
+    missing,
+    allRequiredPresent: missing.length === 0,
   };
 }
