@@ -18,6 +18,7 @@ export async function GET() {
       dbHealthy,
       requiredEnvCount: envHealth.required.length,
       checkedEnvCount: envHealth.checked.length,
+      missingEnvCount: envHealth.missing.length,
     });
 
     return NextResponse.json(
@@ -34,9 +35,8 @@ export async function GET() {
           required: envHealth.required,
           optional: envHealth.optional,
           checked: envHealth.checked,
-          allRequiredPresent: envHealth.required.every((name) =>
-            envHealth.checked.includes(name)
-          ),
+          missing: envHealth.missing,
+          allRequiredPresent: envHealth.allRequiredPresent,
         },
       },
       { status: statusCode }
