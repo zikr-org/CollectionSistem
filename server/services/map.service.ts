@@ -20,8 +20,8 @@ export interface Coordinates {
 export interface MapClient {
   id: string;
   name: string;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
   risk: "LOW" | "MEDIUM" | "HIGH";
   priority: number;
   totalDue: number;
@@ -151,8 +151,8 @@ export async function getClientsForMap(): Promise<MapClient[]> {
       return {
         id: r.id,
         name: r.name || "Unknown",
-        lat: parseNumber(r.lat),
-        lng: parseNumber(r.lng),
+        lat: r.lat === null || r.lat === undefined ? null : parseNumber(r.lat),
+        lng: r.lng === null || r.lng === undefined ? null : parseNumber(r.lng),
         risk,
         priority,
         totalDue,

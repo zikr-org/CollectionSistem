@@ -1,13 +1,14 @@
 import OpenAI from "openai";
 import { safeJsonParse, parseNumber } from "@/lib/utils";
-import { getRequiredEnv } from "@/lib/env";
 import { z } from "zod";
 
 let openai: OpenAI | null = null;
 
-function getOpenAI() {
+function getOpenAI(): OpenAI | null {
+  const key = process.env.OPENAI_API_KEY?.trim();
+  if (!key) return null;
   if (!openai) {
-    openai = new OpenAI({ apiKey: getRequiredEnv("OPENAI_API_KEY") });
+    openai = new OpenAI({ apiKey: key });
   }
   return openai;
 }

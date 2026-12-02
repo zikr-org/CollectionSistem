@@ -1,8 +1,9 @@
 "use client";
 
 import { ChangeEvent, useState } from "react";
+import Link from "next/link";
 
-type SearchClientResult = { id: string; name: string; phone: string | null; rank: number };
+type SearchClientResult = { id: string; customerId?: string | null; name: string; phone: string | null; email?: string | null; company?: string | null; rank: number };
 type PhoneLookupData = { name: string | null; risk_score: number; spam: boolean; notes: string };
 type ImageMatch = { client_id: string | null; similarity: number; image_url: string; risk_score: number };
 
@@ -13,12 +14,19 @@ export default function ClientIntelligencePanel() {
   const [phoneResult, setPhoneResult] = useState<PhoneLookupData | null>(null);
   const [imageMatches, setImageMatches] = useState<ImageMatch[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function runSearch() {
-    if (query.trim().length < 2) return;
+    if (query.trim().length < 2) {
+      setError("Enter at least 2 characters to search.");
+      setHasSearched(false);
+      return;
+    }
     setLoading(true);
     setError(null);
+    setHasSearched(true);
+    setSearchResults([]);
     try {
       const res = await fetch(`/api/search-clients?q=${encodeURIComponent(query)}&limit=10`, { cache: "no-store" });
       const json = await res.json();
@@ -91,16 +99,16 @@ export default function ClientIntelligencePanel() {
       <h2 className="text-lg font-bold">Client Intelligence</h2>
 
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="space-y-2">
+        <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); void runSearch(); }}>
           <p className="text-xs text-gray-500">Smart Search</p>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name / partial / phone"
+            placeholder="Name / customer ID / phone"
             className="w-full rounded-lg border px-3 py-2 text-sm"
           />
-          <button onClick={runSearch} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white">Search</button>
-        </div>
+          <button type="submit" disabled={loading || query.trim().length < 2} className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Search</button>
+        </form>
 
         <div className="space-y-2">
           <p className="text-xs text-gray-500">Phone Intelligence</p>
@@ -122,6 +130,10 @@ export default function ClientIntelligencePanel() {
       {loading ? <p className="text-xs text-gray-500">Processing...</p> : null}
       {error ? <p className="text-xs font-semibold text-red-600">{error}</p> : null}
 
+      {hasSearched && !loading && !error && searchResults.length === 0 ? (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">No matching client was found in the records available to your account.</p>
+      ) : null}
+
       {phoneResult ? (
         <div className="rounded-lg border border-indigo-100 bg-indigo-50 p-3 text-sm">
           <p><span className="font-semibold">Name:</span> {phoneResult.name || "Unknown"}</p>
@@ -135,10 +147,10 @@ export default function ClientIntelligencePanel() {
         <div className="space-y-2">
           <p className="text-xs font-semibold text-gray-500">Search Results</p>
           {searchResults.map((item) => (
-            <div key={`${item.id}-${item.phone || "n/a"}`} className="rounded-lg border p-2 text-sm">
+            <Link key={item.id} href={"/dashboard/clients/" + item.id} className="block rounded-lg border p-3 text-sm transition hover:border-blue-400 hover:bg-blue-50">
               <p className="font-semibold">{item.name}</p>
-              <p className="text-xs text-gray-500">{item.phone || "No phone"} • rank {item.rank.toFixed(2)}</p>
-            </div>
+              <p className="text-xs text-gray-500">{item.customerId ? item.customerId + " · " : ""}{item.phone || item.email || "No contact details"}{item.company ? " · " + item.company : ""}</p>
+            </Link>
           ))}
         </div>
       ) : null}
