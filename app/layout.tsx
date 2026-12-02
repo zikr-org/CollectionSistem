@@ -5,6 +5,7 @@ import LogoutButton from "@/components/LogoutButton";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 import { getSupabaseEnv, hasSupabaseEnv } from "@/lib/supabase-env";
 import { Metadata } from "next";
 
@@ -111,6 +112,7 @@ export default async function RootLayout({
           </footer>
         </div>
         <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );
