@@ -13,8 +13,8 @@ const API_KEY = process.env.GOOGLE_MAPS_API_KEY?.trim() || null;
    TYPES
 ========================= */
 export interface Coordinates {
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
 }
 
 export interface MapClient {
@@ -151,8 +151,8 @@ export async function getClientsForMap(): Promise<MapClient[]> {
       return {
         id: r.id,
         name: r.name || "Unknown",
-        lat: parseNumber(r.lat),
-        lng: parseNumber(r.lng),
+        lat: r.lat === null || r.lat === undefined ? null : parseNumber(r.lat),
+        lng: r.lng === null || r.lng === undefined ? null : parseNumber(r.lng),
         risk,
         priority,
         totalDue,
